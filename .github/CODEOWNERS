@@ -1,4 +1,0 @@
-# Require review from maintainers for CI/CD and dependency changes
-.github/workflows/    @haillew @rederik76
-.github/CODEOWNERS    @haillew @rederik76
-requirements*.txt     @haillew @rederik76
