@@ -1,0 +1,57 @@
+# Silver SCD Type 2 for customer.
+# Source: ampol_lakeflow.bronze.customer (Lakeflow Connect SQL Server/Azure SQL ingestion, SCD1, key CustomerID).
+# The bronze table is updated in place by Lakeflow Connect, so it is read through its Change Data Feed
+# (inserts, update post-images and deletes) and _commit_timestamp is used to order changes per key,
+# so __START_AT / __END_AT are timestamps of when each change landed in bronze.
+data_flow_id: customer_silver
+data_flow_group: silver_customer
+data_flow_type: nodespec
+nodes:
+  - name: v_bronze_customer
+    node_type: source
+    source_type: delta
+    config:
+      mode: stream
+      database: ampol_lakeflow.bronze
+      table: customer
+      cdf_enabled: true
+      cdf_change_type_override:
+        - insert
+        - update_postimage
+        - delete
+      select_exp:
+        - CustomerID
+        - FirstName
+        - LastName
+        - Email
+        - Phone
+        - Address
+        - City
+        - Country
+        - DateOfBirth
+        - RegistrationDate
+        - CustomerStatus
+        - _change_type AS cdc_change_type
+        - _commit_timestamp AS cdc_commit_timestamp
+
+  - name: target_silver_customer
+    node_type: target
+    target_type: delta
+    config:
+      database: ampol_lakeflow.silver
+      table: customer
+      table_type: st
+      table_properties:
+        delta.enableChangeDataFeed: "true"
+      cdc_settings:
+        keys:
+          - CustomerID
+        sequence_by: cdc_commit_timestamp
+        scd_type: "2"
+        apply_as_deletes: "cdc_change_type = 'delete'"
+        ignore_null_updates: false
+        except_column_list:
+          - cdc_change_type
+          - cdc_commit_timestamp
+      sources:
+        - v_bronze_customer
