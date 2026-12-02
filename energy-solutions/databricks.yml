@@ -21,7 +21,7 @@ variables:
     default: bronze
   framework_source_path:
     description: Workspace path to the Lakeflow framework source.
-    default: /Workspace/Users/roozbeh.shahbazirad@z.co.nz/energy_solutions/src
+    default: /Workspace/Users/roozbeh.shahbazirad@z.co.nz/databricks/src
 
 targets:
   # The 'dev' target, for development purposes. This target is the default.
