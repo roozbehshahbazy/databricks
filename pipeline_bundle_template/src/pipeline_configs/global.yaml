@@ -1,3 +1,7 @@
 # Pipeline bundle global config
 pipeline_bundle_spec_format:
   format: yaml
+
+# Build dataflows sequentially: concurrent SDP dataset/view registration from
+# worker threads dropped the silver view/table definitions.
+pipeline_builder_disable_threading: true
